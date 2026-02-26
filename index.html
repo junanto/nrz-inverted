@@ -1,9 +1,8 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Game NRZ-Inverted + Leaderboard</title>
+<title>Game Polar Encoding NRZ-Inverted</title>
 
 <style>
 
@@ -17,200 +16,170 @@ text-align:center;
 .box{
 background:white;
 color:black;
-width:1000px;
+width:900px;
 margin:auto;
 padding:20px;
-border-radius:20px;
-margin-top:20px;
+border-radius:15px;
 }
 
 canvas{
-border:2px solid black;
+background:#fff;
+border:1px solid black;
+margin:10px;
 }
 
-input,button{
-
+input{
 font-size:20px;
-padding:10px;
-margin:10px;
+text-align:center;
+letter-spacing:5px;
+}
 
+button{
+font-size:18px;
+padding:10px 20px;
+margin:5px;
+cursor:pointer;
+}
+
+.life{
+font-size:20px;
+color:red;
 }
 
 table{
-
 margin:auto;
 border-collapse:collapse;
-
 }
 
 td,th{
-
 border:1px solid black;
-padding:8px;
-
+padding:5px;
 }
 
 </style>
-
 </head>
 <body>
 
-<h1>🎮 Game NRZ-Inverted</h1>
-
-<div class="box" id="login">
-
-Nama:
-
-<br>
-
-<input id="nama">
-
-<br>
-
-<button onclick="mulai()">Mulai</button>
-
-</div>
-
-
-<div class="box" id="game" style="display:none">
-
-<h3>
-
-Skor: <span id="score">0</span>
-
-|
-
-Nyawa: <span id="life">❤️❤️❤️</span>
-
-</h3>
-
-<canvas id="canvas" width="900" height="400"></canvas>
-
-<br>
-
-<input id="jawaban">
-
-<br>
-
-<button onclick="cek()">Jawab</button>
-
-<button onclick="kirim()">Selesai</button>
-
-<h3 id="hasil"></h3>
-
-</div>
-
+<h1>🎮 Game Polar Encoding NRZ-Inverted</h1>
 
 <div class="box">
 
-<h2>🏆 Leaderboard</h2>
+<div class="life" id="life"></div>
 
-<table>
+<canvas id="canvas" width="800" height="300"></canvas>
 
-<thead>
+<h3>Tebak data biner:</h3>
+
+<input id="jawaban" maxlength="8">
+
+<br><br>
+
+<button onclick="cek()">Cek</button>
+
+<button onclick="kirim()">Kirim Skor</button>
+
+<h3 id="score"></h3>
+
+<h2>Leaderboard</h2>
+
+<table id="leaderboard">
 
 <tr>
-
 <th>Nama</th>
 <th>Skor</th>
-
 </tr>
-
-</thead>
-
-<tbody id="leader">
-
-</tbody>
 
 </table>
 
 </div>
 
-
 <script>
 
-
-// =======================
-// KONFIGURASI
-// =======================
-
-
-let FORM_URL="1FAIpQLSf3nTBBL98NLBsPNYwNDQLR3MBgZTH_S-tAKFaTqqeJcqEjbQ"
-
-let ENTRY_NAMA="entry.316512821"
-
-let ENTRY_SKOR="entry.865082599"
-
-
-let SHEET_URL="19Gf_u9OkvL6gw_rkaquLfxYBEE6bwzJ4GXHQUCnlgxs"
-
-
-
-// =======================
-
-
-let nama=""
 let data=""
 let score=0
 let life=3
 
+document.getElementById("life").innerHTML="Nyawa: ❤️❤️❤️"
 
+function generate(){
 
-function mulai(){
+data=""
 
-nama=document.getElementById("nama").value
+for(i=0;i<8;i++){
 
-if(nama=="") return alert("Isi nama")
-
-document.getElementById("login").style.display="none"
-
-document.getElementById("game").style.display="block"
-
-soalBaru()
-
-leaderboard()
+data+=Math.random()<0.5?"0":"1"
 
 }
 
-
-
-function randomData(){
-
-let h=""
-
-for(let i=0;i<8;i++)
-h+=Math.round(Math.random())
-
-return h
+gambar()
 
 }
-
-
 
 function gambar(){
 
+let canvas=document.getElementById("canvas")
 let ctx=canvas.getContext("2d")
 
-ctx.clearRect(0,0,900,400)
+ctx.clearRect(0,0,800,300)
+
+let y=100
+
+//grid
+
+ctx.strokeStyle="#ddd"
+
+for(let i=0;i<800;i+=50){
+
+ctx.beginPath()
+ctx.moveTo(i,0)
+ctx.lineTo(i,300)
+ctx.stroke()
+
+}
+
+for(let i=0;i<300;i+=50){
+
+ctx.beginPath()
+ctx.moveTo(0,i)
+ctx.lineTo(800,i)
+ctx.stroke()
+
+}
+
+//axis
+
+ctx.strokeStyle="black"
+
+ctx.beginPath()
+ctx.moveTo(0,100)
+ctx.lineTo(800,100)
+ctx.stroke()
+
+ctx.fillText("+V",10,50)
+ctx.fillText("-V",10,200)
+
+ctx.strokeStyle="blue"
+ctx.lineWidth=3
 
 let x=50
 
-let level=300
-
 ctx.beginPath()
 
-ctx.moveTo(x,level)
+ctx.moveTo(x,y)
 
-for(let i=0;i<data.length;i++){
+for(bit of data){
 
-if(data[i]=="1")
-level=(level==100)?300:100
+if(bit=="1"){
 
-ctx.lineTo(x,level)
+y=y==100?200:100
 
-x+=100
+ctx.lineTo(x,y)
 
-ctx.lineTo(x,level)
+}
+
+x+=80
+
+ctx.lineTo(x,y)
 
 }
 
@@ -218,71 +187,62 @@ ctx.stroke()
 
 }
 
-
-
-function soalBaru(){
-
-data=randomData()
-
-gambar()
-
-jawaban.value=""
-
-}
-
-
-
 function cek(){
 
-if(jawaban.value==data){
+let j=document.getElementById("jawaban").value
+
+if(j==data){
+
+alert("Benar!")
 
 score+=10
 
-hasil.innerHTML="BENAR"
+}else{
 
-}
-else{
+alert("Salah! Jawaban: "+data)
 
 life--
 
-hasil.innerHTML="SALAH : "+data
+updateLife()
 
-}
-
-
-if(life<=0){
+if(life==0){
 
 alert("Game Over")
 
-kirim()
-
-return
-
-}
-
-
-update()
-
-soalBaru()
+score=0
+life=3
 
 }
 
+}
 
+document.getElementById("score").innerHTML="Score: "+score
 
-function update(){
-
-score.innerHTML=score
-
-life.innerHTML="❤️".repeat(life)
+generate()
 
 }
 
+function updateLife(){
 
+let text="Nyawa: "
+
+for(i=0;i<life;i++)text+="❤️"
+
+document.getElementById("life").innerHTML=text
+
+}
+
+generate()
+
+//==================
+//KIRIM KE GOOGLE FORM
+//==================
 
 function kirim(){
 
+let nama=prompt("Nama:")
 
-fetch(FORM_URL,{
+fetch("1FAIpQLSf3nTBBL98NLBsPNYwNDQLR3MBgZTH_S-tAKFaTqqeJcqEjbQ",{
 
 method:"POST",
 
@@ -293,58 +253,48 @@ headers:{
 },
 
 body:
-
-ENTRY_NAMA+"="+nama+
-
-"&"+ENTRY_SKOR+"="+score
+"entry.316512821="+nama+
+"&entry.865082599="+score
 
 })
 
-
-alert("Terkirim")
-
-leaderboard()
+alert("Skor dikirim")
 
 }
 
+//==================
+//LEADERBOARD
+//==================
 
+fetch("19Gf_u9OkvL6gw_rkaquLfxYBEE6bwzJ4GXHQUCnlgxs")
 
-async function leaderboard(){
+.then(res=>res.text())
 
+.then(data=>{
 
-let res=await fetch(SHEET_URL)
+let rows=data.split("\n")
 
-let text=await res.text()
+let table=document.getElementById("leaderboard")
 
-let rows=text.split("\n")
+for(i=1;i<rows.length;i++){
 
-let html=""
+let col=rows[i].split(",")
 
-for(let r of rows.slice(1,11)){
+if(col.length>1){
 
-let c=r.split(",")
+let tr=document.createElement("tr")
 
-html+=`
+tr.innerHTML="<td>"+col[0]+"</td><td>"+col[1]+"</td>"
 
-<tr>
-
-<td>${c[0]}</td>
-
-<td>${c[1]}</td>
-
-</tr>
-
-`
+table.appendChild(tr)
 
 }
 
-leader.innerHTML=html
-
 }
 
+})
 
 </script>
 
 </body>
 </html>
-```
